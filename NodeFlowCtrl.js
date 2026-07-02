@@ -1,3 +1,7 @@
+angular.module('todoApp', []).controller('NodeFlowCtrl', NodeFlowCtrl);
+
+NodeFlowCtrl.$inject = ['$scope'];
+
 function NodeFlowCtrl($scope) {
     let nwArr = [];
     let user = [];
@@ -44,14 +48,18 @@ function NodeFlowCtrl($scope) {
       var nwUser = $scope.nodeFlows;
       $scope.nodeFlows = [];
       angular.forEach(nwUser, function(nodeFlow) {
-        var newNumber = parseInt(nodeFlow.nextNode - 1);
+        var newNumber = Number(nodeFlow.nextNode) - 1;
+        var nextNodeFlow = Number.isInteger(newNumber) && nwUser[newNumber]
+          ? nwUser[newNumber]
+          : nodeFlow;
+
         $scope.nodeFlows.push({
           user: {
-            id: nwUser[newNumber].id,
-            email: nwUser[newNumber].user.email
+            id: nextNodeFlow.user.id,
+            email: nextNodeFlow.user.email
           },
-          nextNode: nodeFlow.nextNode,
-          id: nodeFlow.nextNode
+          nextNode: nextNodeFlow.nextNode,
+          id: nextNodeFlow.id
         });
         angular.copy($scope.nodeFlows, nwArr);
         angular.copy(nwUser, user);
