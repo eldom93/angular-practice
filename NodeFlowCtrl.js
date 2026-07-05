@@ -1,4 +1,10 @@
-function NodeFlowCtrl($scope) {
+(function () {
+  'use strict';
+
+  angular.module('todoApp', [])
+    .controller('NodeFlowCtrl', NodeFlowCtrl);
+
+  function NodeFlowCtrl($scope) {
     let nwArr = [];
     let user = [];
     let combine = [];
@@ -42,25 +48,42 @@ function NodeFlowCtrl($scope) {
   
     $scope.addNextNode = function() {
       var nwUser = $scope.nodeFlows;
-      $scope.nodeFlows = [];
+      var nextNodeFlows = [];
+
       angular.forEach(nwUser, function(nodeFlow) {
-        var newNumber = parseInt(nodeFlow.nextNode - 1);
-        $scope.nodeFlows.push({
-          user: {
-            id: nwUser[newNumber].id,
-            email: nwUser[newNumber].user.email
-          },
-          nextNode: nodeFlow.nextNode,
-          id: nodeFlow.nextNode
+        if (!nodeFlow.nextNode) {
+          return;
+        }
+
+        var nextNode = nwUser.find(function(userNode) {
+          return userNode.id === nodeFlow.nextNode;
         });
-        angular.copy($scope.nodeFlows, nwArr);
-        angular.copy(nwUser, user);
-        combine = [...nwArr, ...user];
-        angular.copy(Object.freeze(combine), combined);
-        return combined;
+
+        if (!nextNode) {
+          return;
+        }
+
+        nextNodeFlows.push({
+          user: {
+            id: nextNode.user.id,
+            email: nextNode.user.email
+          },
+          nextNode: nextNode.nextNode,
+          id: nextNode.id
+        });
       });
+
+      if (nextNodeFlows.length > 0) {
+        $scope.nodeFlows = nextNodeFlows;
+      }
+
+      angular.copy($scope.nodeFlows, nwArr);
+      angular.copy(nwUser, user);
+      combine = [...nwArr, ...user];
+      angular.copy(Object.freeze(combine), combined);
+      return combined;
   
     }
   
-  };
-  
+  }
+}());
