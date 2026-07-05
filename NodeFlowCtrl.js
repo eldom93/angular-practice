@@ -48,7 +48,8 @@
   
     $scope.addNextNode = function() {
       var nwUser = $scope.nodeFlows;
-      $scope.nodeFlows = [];
+      var nextNodeFlows = [];
+
       angular.forEach(nwUser, function(nodeFlow) {
         if (!nodeFlow.nextNode) {
           return;
@@ -62,7 +63,7 @@
           return;
         }
 
-        $scope.nodeFlows.push({
+        nextNodeFlows.push({
           user: {
             id: nextNode.user.id,
             email: nextNode.user.email
@@ -70,12 +71,17 @@
           nextNode: nextNode.nextNode,
           id: nextNode.id
         });
-        angular.copy($scope.nodeFlows, nwArr);
-        angular.copy(nwUser, user);
-        combine = [...nwArr, ...user];
-        angular.copy(Object.freeze(combine), combined);
-        return combined;
       });
+
+      if (nextNodeFlows.length > 0) {
+        $scope.nodeFlows = nextNodeFlows;
+      }
+
+      angular.copy($scope.nodeFlows, nwArr);
+      angular.copy(nwUser, user);
+      combine = [...nwArr, ...user];
+      angular.copy(Object.freeze(combine), combined);
+      return combined;
   
     }
   
